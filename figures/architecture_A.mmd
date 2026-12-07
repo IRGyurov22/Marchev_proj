@@ -1,0 +1,19 @@
+---
+title: "Архитектура A – плътен автокодировчик (MLP)"
+---
+flowchart TD
+  image(["Вход: image<br/>64×64×3"])
+  flatten["flatten<br/>Flatten<br/>изход: 12288"]
+  image --> flatten
+  enc_dense["enc_dense<br/>Dense<br/>units: 128<br/>activation: relu<br/>изход: 128<br/>параметри: 1,572,992"]
+  flatten --> enc_dense
+  bottleneck["bottleneck<br/>Dense<br/>units: 32<br/>activation: relu<br/>изход: 32<br/>параметри: 4,128"]
+  enc_dense --> bottleneck
+  dec_dense["dec_dense<br/>Dense<br/>units: 128<br/>activation: relu<br/>изход: 128<br/>параметри: 4,224"]
+  bottleneck --> dec_dense
+  dec_pixels["dec_pixels<br/>Dense<br/>units: 12288<br/>activation: sigmoid<br/>изход: 12288<br/>параметри: 1,585,152"]
+  dec_dense --> dec_pixels
+  reconstruction["reconstruction<br/>Reshape<br/>изход: 64×64×3"]
+  dec_pixels --> reconstruction
+  total[/"Общо параметри: 3,166,496"/]
+  style total fill:#f5f5f5,stroke:#999

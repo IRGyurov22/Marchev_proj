@@ -1,0 +1,35 @@
+---
+title: "Финален модел (B1): конволюционен автокодировчик"
+---
+flowchart TD
+  image(["Вход: image<br/>64×64×3"])
+  enc_conv1["enc_conv1<br/>Conv2D<br/>filters: 16<br/>kernel_size: 3×3<br/>activation: relu<br/>изход: 64×64×16<br/>параметри: 448"]
+  image --> enc_conv1
+  enc_pool1["enc_pool1<br/>MaxPooling2D<br/>pool_size: 2×2<br/>изход: 32×32×16"]
+  enc_conv1 --> enc_pool1
+  enc_conv2["enc_conv2<br/>Conv2D<br/>filters: 32<br/>kernel_size: 3×3<br/>activation: relu<br/>изход: 32×32×32<br/>параметри: 4,640"]
+  enc_pool1 --> enc_conv2
+  enc_pool2["enc_pool2<br/>MaxPooling2D<br/>pool_size: 2×2<br/>изход: 16×16×32"]
+  enc_conv2 --> enc_pool2
+  enc_conv3["enc_conv3<br/>Conv2D<br/>filters: 64<br/>kernel_size: 3×3<br/>activation: relu<br/>изход: 16×16×64<br/>параметри: 18,496"]
+  enc_pool2 --> enc_conv3
+  enc_pool3["enc_pool3<br/>MaxPooling2D<br/>pool_size: 2×2<br/>изход: 8×8×64"]
+  enc_conv3 --> enc_pool3
+  bottleneck["bottleneck<br/>Conv2D<br/>filters: 8<br/>kernel_size: 3×3<br/>activation: relu<br/>изход: 8×8×8<br/>параметри: 4,616"]
+  enc_pool3 --> bottleneck
+  dec_up1["dec_up1<br/>UpSampling2D<br/>изход: 16×16×8"]
+  bottleneck --> dec_up1
+  dec_conv1["dec_conv1<br/>Conv2D<br/>filters: 64<br/>kernel_size: 3×3<br/>activation: relu<br/>изход: 16×16×64<br/>параметри: 4,672"]
+  dec_up1 --> dec_conv1
+  dec_up2["dec_up2<br/>UpSampling2D<br/>изход: 32×32×64"]
+  dec_conv1 --> dec_up2
+  dec_conv2["dec_conv2<br/>Conv2D<br/>filters: 32<br/>kernel_size: 3×3<br/>activation: relu<br/>изход: 32×32×32<br/>параметри: 18,464"]
+  dec_up2 --> dec_conv2
+  dec_up3["dec_up3<br/>UpSampling2D<br/>изход: 64×64×32"]
+  dec_conv2 --> dec_up3
+  dec_conv3["dec_conv3<br/>Conv2D<br/>filters: 16<br/>kernel_size: 3×3<br/>activation: relu<br/>изход: 64×64×16<br/>параметри: 4,624"]
+  dec_up3 --> dec_conv3
+  reconstruction["reconstruction<br/>Conv2D<br/>filters: 3<br/>kernel_size: 3×3<br/>activation: sigmoid<br/>изход: 64×64×3<br/>параметри: 435"]
+  dec_conv3 --> reconstruction
+  total[/"Общо параметри: 56,395"/]
+  style total fill:#f5f5f5,stroke:#999

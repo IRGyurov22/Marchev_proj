@@ -1,0 +1,53 @@
+---
+title: "Архитектура C – strided Conv + BatchNorm + Conv2DTranspose"
+---
+flowchart TD
+  image(["Вход: image<br/>64×64×3"])
+  enc_conv1["enc_conv1<br/>Conv2D<br/>filters: 16<br/>kernel_size: 3×3<br/>изход: 32×32×16<br/>параметри: 448"]
+  image --> enc_conv1
+  enc_bn1["enc_bn1<br/>BatchNormalization<br/>изход: 32×32×16<br/>параметри: 64"]
+  enc_conv1 --> enc_bn1
+  enc_relu1["enc_relu1<br/>Activation<br/>activation: relu<br/>изход: 32×32×16"]
+  enc_bn1 --> enc_relu1
+  enc_conv2["enc_conv2<br/>Conv2D<br/>filters: 32<br/>kernel_size: 3×3<br/>изход: 16×16×32<br/>параметри: 4,640"]
+  enc_relu1 --> enc_conv2
+  enc_bn2["enc_bn2<br/>BatchNormalization<br/>изход: 16×16×32<br/>параметри: 128"]
+  enc_conv2 --> enc_bn2
+  enc_relu2["enc_relu2<br/>Activation<br/>activation: relu<br/>изход: 16×16×32"]
+  enc_bn2 --> enc_relu2
+  enc_conv3["enc_conv3<br/>Conv2D<br/>filters: 64<br/>kernel_size: 3×3<br/>изход: 8×8×64<br/>параметри: 18,496"]
+  enc_relu2 --> enc_conv3
+  enc_bn3["enc_bn3<br/>BatchNormalization<br/>изход: 8×8×64<br/>параметри: 256"]
+  enc_conv3 --> enc_bn3
+  enc_relu3["enc_relu3<br/>Activation<br/>activation: relu<br/>изход: 8×8×64"]
+  enc_bn3 --> enc_relu3
+  flatten["flatten<br/>Flatten<br/>изход: 4096"]
+  enc_relu3 --> flatten
+  bottleneck["bottleneck<br/>Dense<br/>units: 64<br/>activation: relu<br/>изход: 64<br/>параметри: 262,208"]
+  flatten --> bottleneck
+  dec_dense["dec_dense<br/>Dense<br/>units: 4096<br/>activation: relu<br/>изход: 4096<br/>параметри: 266,240"]
+  bottleneck --> dec_dense
+  dec_reshape["dec_reshape<br/>Reshape<br/>изход: 8×8×64"]
+  dec_dense --> dec_reshape
+  dec_tconv1["dec_tconv1<br/>Conv2DTranspose<br/>filters: 64<br/>kernel_size: 3×3<br/>изход: 16×16×64<br/>параметри: 36,928"]
+  dec_reshape --> dec_tconv1
+  dec_bn1["dec_bn1<br/>BatchNormalization<br/>изход: 16×16×64<br/>параметри: 256"]
+  dec_tconv1 --> dec_bn1
+  dec_relu1["dec_relu1<br/>Activation<br/>activation: relu<br/>изход: 16×16×64"]
+  dec_bn1 --> dec_relu1
+  dec_tconv2["dec_tconv2<br/>Conv2DTranspose<br/>filters: 32<br/>kernel_size: 3×3<br/>изход: 32×32×32<br/>параметри: 18,464"]
+  dec_relu1 --> dec_tconv2
+  dec_bn2["dec_bn2<br/>BatchNormalization<br/>изход: 32×32×32<br/>параметри: 128"]
+  dec_tconv2 --> dec_bn2
+  dec_relu2["dec_relu2<br/>Activation<br/>activation: relu<br/>изход: 32×32×32"]
+  dec_bn2 --> dec_relu2
+  dec_tconv3["dec_tconv3<br/>Conv2DTranspose<br/>filters: 16<br/>kernel_size: 3×3<br/>изход: 64×64×16<br/>параметри: 4,624"]
+  dec_relu2 --> dec_tconv3
+  dec_bn3["dec_bn3<br/>BatchNormalization<br/>изход: 64×64×16<br/>параметри: 64"]
+  dec_tconv3 --> dec_bn3
+  dec_relu3["dec_relu3<br/>Activation<br/>activation: relu<br/>изход: 64×64×16"]
+  dec_bn3 --> dec_relu3
+  reconstruction["reconstruction<br/>Conv2D<br/>filters: 3<br/>kernel_size: 3×3<br/>activation: sigmoid<br/>изход: 64×64×3<br/>параметри: 435"]
+  dec_relu3 --> reconstruction
+  total[/"Общо параметри: 613,379"/]
+  style total fill:#f5f5f5,stroke:#999
